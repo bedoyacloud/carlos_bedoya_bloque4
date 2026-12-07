@@ -2,6 +2,10 @@
 
 from fastapi import FastAPI
 
+from app.database import inicializar_bd
+
+inicializar_bd()  # Crea la tabla "servicios" si todavía no existe
+
 app = FastAPI(
     title="Catálogo de Servicios",
     description="API para gestionar los servicios de Carlos Bedoya (visas, desarrollo web, viajes)",
