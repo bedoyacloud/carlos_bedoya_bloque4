@@ -1,0 +1,23 @@
+# Entorno virtual (cada uno crea el suyo con requirements.txt)
+.venv/
+venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Base de datos local (la tabla se crea sola al arrancar)
+*.db
+
+# Archivos de log
+*.log
+
+# Secretos
+.env
+
+# macOS
+.DS_Store
+
+# Herramientas y editores
+.vscode/
+.idea/
