@@ -49,6 +49,7 @@ def listar_servicios() -> list:
 
     return [dict(fila) for fila in resultados]
 
+
 def obtener_servicio(servicio_id: int) -> dict:
     """Busca un servicio por su id.
 
@@ -72,69 +73,6 @@ def obtener_servicio(servicio_id: int) -> dict:
 
     return dict(fila)
 
-def actualizar_servicio(servicio_id: int, datos: ServicioActualizacion) -> dict:
-    """Modifica uno o varios campos de un servicio existente.
-
-    Solo se actualizan los campos que el usuario haya enviado; el resto
-    conserva su valor actual.
-
-    Args:
-        servicio_id: El id del servicio a modificar.
-        datos: Los campos a actualizar (los que vengan en None se ignoran).
-
-    Returns:
-        Un diccionario de confirmación.
-
-    Raises:
-        HTTPException: Error 404 si no existe ningún servicio con ese id.
-    """
-    conexion = obtener_conexion()
-    cursor = conexion.cursor()
-
-    cursor.execute("SELECT 1 FROM servicios WHERE id = ?", (servicio_id,))
-    if cursor.fetchone() is None:
-        conexion.close()
-        raise HTTPException(status_code=404, detail="Elemento no encontrado")
-
-    campos_a_actualizar = datos.model_dump(exclude_unset=True)
-
-    for campo, valor in campos_a_actualizar.items():
-        cursor.execute(
-            f"UPDATE servicios SET {campo} = ? WHERE id = ?",
-            (valor, servicio_id),
-        )
-
-    conexion.commit()
-    conexion.close()
-
-    return {"mensaje": f"Servicio {servicio_id} actualizado correctamente"}
-
-
-def eliminar_servicio(servicio_id: int) -> dict:
-    """Elimina un servicio del catálogo de forma definitiva.
-
-    Args:
-        servicio_id: El id del servicio a eliminar.
-
-    Returns:
-        Un diccionario de confirmación.
-
-    Raises:
-        HTTPException: Error 404 si no existe ningún servicio con ese id.
-    """
-    conexion = obtener_conexion()
-    cursor = conexion.cursor()
-
-    cursor.execute("DELETE FROM servicios WHERE id = ?", (servicio_id,))
-
-    if cursor.rowcount == 0:
-        conexion.close()
-        raise HTTPException(status_code=404, detail="Elemento no encontrado")
-
-    conexion.commit()
-    conexion.close()
-
-    return {"mensaje": f"Servicio {servicio_id} eliminado correctamente"}
 
 def actualizar_servicio(servicio_id: int, datos: ServicioActualizacion) -> dict:
     """Modifica uno o varios campos de un servicio existente.
