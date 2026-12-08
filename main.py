@@ -3,8 +3,14 @@
 from fastapi import FastAPI
 
 from app.database import inicializar_bd
-from app.logic import crear_servicio, listar_servicios, obtener_servicio
-from app.modelos import ServicioEntrada
+from app.logic import (
+    crear_servicio,
+    eliminar_servicio,
+    listar_servicios,
+    obtener_servicio,
+    actualizar_servicio,
+)
+from app.modelos import ServicioActualizacion, ServicioEntrada
 
 inicializar_bd()  # Crea la tabla "servicios" si todavía no existe
 
@@ -37,3 +43,14 @@ def listar_items():
 def obtener_item(item_id: int):
     """Busca un servicio específico por su id."""
     return obtener_servicio(item_id)
+
+@app.put("/items/{item_id}")
+def actualizar_item(item_id: int, datos: ServicioActualizacion):
+    """Modifica uno o varios campos de un servicio existente."""
+    return actualizar_servicio(item_id, datos)
+
+
+@app.delete("/items/{item_id}")
+def eliminar_item(item_id: int):
+    """Elimina un servicio del catálogo de forma definitiva."""
+    return eliminar_servicio(item_id)
