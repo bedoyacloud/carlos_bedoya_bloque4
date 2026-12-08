@@ -48,3 +48,26 @@ def listar_servicios() -> list:
     conexion.close()
 
     return [dict(fila) for fila in resultados]
+
+def obtener_servicio(servicio_id: int) -> dict:
+    """Busca un servicio por su id.
+
+    Args:
+        servicio_id: El id del servicio a buscar.
+
+    Returns:
+        Un diccionario con los datos del servicio encontrado.
+
+    Raises:
+        HTTPException: Error 404 si no existe ningún servicio con ese id.
+    """
+    conexion = obtener_conexion()
+    fila = conexion.execute(
+        "SELECT * FROM servicios WHERE id = ?", (servicio_id,)
+    ).fetchone()
+    conexion.close()
+
+    if fila is None:
+        raise HTTPException(status_code=404, detail="Elemento no encontrado")
+
+    return dict(fila)
