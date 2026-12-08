@@ -5,6 +5,7 @@ guarda la base de datos (filas de SQLite), y se decide cuándo lanzar un
 error 404. Las rutas de main.py no acceden nunca a la base de datos
 directamente: siempre pasan por estas funciones.
 """
+import logging
 
 from fastapi import HTTPException
 
@@ -32,6 +33,8 @@ def crear_servicio(datos: ServicioEntrada) -> dict:
     conexion.commit()
     nuevo_id = cursor.lastrowid
     conexion.close()
+
+    logging.info("Servicio %s creado con id %s", datos.nombre, nuevo_id)
 
     return {"mensaje": "Servicio guardado con éxito", "id": nuevo_id}
 
@@ -69,6 +72,7 @@ def obtener_servicio(servicio_id: int) -> dict:
     conexion.close()
 
     if fila is None:
+        logging.warning("Servicio %s no encontrado", servicio_id)
         raise HTTPException(status_code=404, detail="Elemento no encontrado")
 
     return dict(fila)
@@ -96,6 +100,7 @@ def actualizar_servicio(servicio_id: int, datos: ServicioActualizacion) -> dict:
     cursor.execute("SELECT 1 FROM servicios WHERE id = ?", (servicio_id,))
     if cursor.fetchone() is None:
         conexion.close()
+        logging.warning("Intento de actualizar servicio %s inexistente", servicio_id)
         raise HTTPException(status_code=404, detail="Elemento no encontrado")
 
     campos_a_actualizar = datos.model_dump(exclude_unset=True)
@@ -108,6 +113,8 @@ def actualizar_servicio(servicio_id: int, datos: ServicioActualizacion) -> dict:
 
     conexion.commit()
     conexion.close()
+
+    logging.info("Servicio %s actualizado: %s", servicio_id, campos_a_actualizar)
 
     return {"mensaje": f"Servicio {servicio_id} actualizado correctamente"}
 
@@ -131,9 +138,12 @@ def eliminar_servicio(servicio_id: int) -> dict:
 
     if cursor.rowcount == 0:
         conexion.close()
+        logging.warning("Intento de eliminar servicio %s inexistente", servicio_id)
         raise HTTPException(status_code=404, detail="Elemento no encontrado")
 
     conexion.commit()
     conexion.close()
+
+    logging.info("Servicio %s eliminado", servicio_id)
 
     return {"mensaje": f"Servicio {servicio_id} eliminado correctamente"}

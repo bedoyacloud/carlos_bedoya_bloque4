@@ -1,5 +1,8 @@
 """Punto de entrada de la API de catálogo de servicios."""
 
+import logging
+import os
+
 from fastapi import FastAPI
 
 from app.database import inicializar_bd
@@ -11,6 +14,15 @@ from app.logic import (
     actualizar_servicio,
 )
 from app.modelos import ServicioActualizacion, ServicioEntrada
+
+CARPETA = os.path.dirname(os.path.abspath(__file__))
+
+logging.basicConfig(
+    filename=os.path.join(CARPETA, "api.log"),
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    encoding="utf-8",
+)
 
 inicializar_bd()  # Crea la tabla "servicios" si todavía no existe
 
