@@ -3,6 +3,8 @@
 from fastapi import FastAPI
 
 from app.database import inicializar_bd
+from app.logic import crear_servicio, listar_servicios
+from app.modelos import ServicioEntrada
 
 inicializar_bd()  # Crea la tabla "servicios" si todavía no existe
 
@@ -17,3 +19,15 @@ app = FastAPI(
 def inicio():
     """Endpoint de prueba para confirmar que el servidor está funcionando."""
     return {"mensaje": "Hola Mundo, la API está funcionando correctamente"}
+
+
+@app.post("/items")
+def crear_item(datos: ServicioEntrada):
+    """Crea un nuevo servicio en el catálogo."""
+    return crear_servicio(datos)
+
+
+@app.get("/items")
+def listar_items():
+    """Devuelve el listado completo de servicios del catálogo."""
+    return listar_servicios()
